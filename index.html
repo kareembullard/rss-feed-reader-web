@@ -327,13 +327,16 @@ const SEED = {
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return structuredCloneish(SEED);
+    if (!raw) { const seeded = structuredCloneish(SEED); persistSeed(seeded); return seeded; }
     const parsed = JSON.parse(raw);
-    if (!parsed.feeds || !parsed.articles) return structuredCloneish(SEED);
+    if (!parsed.feeds || !parsed.articles) { const seeded = structuredCloneish(SEED); persistSeed(seeded); return seeded; }
     return parsed;
-  } catch { return structuredCloneish(SEED); }
+  } catch { const seeded = structuredCloneish(SEED); persistSeed(seeded); return seeded; }
 }
 function structuredCloneish(o) { return JSON.parse(JSON.stringify(o)); }
+// Write the seed to localStorage on first visit (not just after the first edit) so sibling
+// apps under kareembullard.github.io can read this app's data as soon as it's been opened once.
+function persistSeed(seeded) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded)); } catch (e) {} }
 function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 function resetState() { state = structuredCloneish(SEED); saveState(); render(); }
 
