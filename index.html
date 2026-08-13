@@ -58,6 +58,8 @@
   ul.entities { list-style: none; margin: 0; padding: 0; }
   li.entity { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .65rem .9rem; margin-bottom: .5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem; }
   li.entity.unread { border-left: 3px solid var(--accent); }
+  li.entity.clickable { cursor: pointer; }
+  li.entity.clickable:hover { border-color: var(--accent); }
   li.entity .main { font-weight: 600; font-size: .92rem; cursor: pointer; }
   li.entity .main:hover { color: var(--accent); }
   li.entity .meta { font-size: .78rem; color: var(--text-dim); }
@@ -615,7 +617,8 @@ function renderFeeds() {
 
 function feedRow(f) {
   const articleCount = state.articles.filter(a => a.feedId === f.id).length;
-  const li = document.createElement("li"); li.className = "entity";
+  const li = document.createElement("li"); li.className = "entity clickable";
+  li.addEventListener("click", () => openFeedForm(f.id));
   const left = document.createElement("div"); left.className = "row-left";
   left.appendChild(badgeEl(f.name));
   const info = document.createElement("div");
@@ -626,10 +629,9 @@ function feedRow(f) {
   li.appendChild(left);
 
   const actions = document.createElement("div"); actions.className = "actions";
-  const editBtn = document.createElement("button"); editBtn.className = "btn small"; editBtn.textContent = "Edit";
-  editBtn.addEventListener("click", () => openFeedForm(f.id));
   const delBtn = document.createElement("button"); delBtn.className = "btn small danger"; delBtn.textContent = "Remove";
-  delBtn.addEventListener("click", () => {
+  delBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
     const msg = articleCount
       ? `Remove "${f.name}"? Its ${articleCount} article${articleCount === 1 ? "" : "s"} will be deleted too.`
       : `Remove "${f.name}"?`;
@@ -638,7 +640,7 @@ function feedRow(f) {
     state.feeds = state.feeds.filter(x => x.id !== f.id);
     saveState(); renderFeeds();
   });
-  actions.append(editBtn, delBtn);
+  actions.append(delBtn);
   li.appendChild(actions);
   return li;
 }
